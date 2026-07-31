@@ -8,7 +8,7 @@
  *   - 音量控制 + localStorage 持久化
  *   - 从 /api/music.php 与 /api/music-playlist.php 拉取数据
  *   - 网易云扫码登录（qr-key / qr-create / qr-check）
- *   - 登录状态验证（/api/login/status.php）
+ *   - 登录状态验证（/api/login-status.php）
  *   - 浮动播放器 + 首页底部歌词栏
  *
  * 依赖：window.SITE_CONFIG（header.php 输出）
@@ -76,6 +76,19 @@
         });
         lines.sort(function (a, b) { return a.time - b.time; });
         return lines;
+    }
+
+    /* ========== 歌曲字段标准化（API 返回 name/lrc，内部统一为 title/lyric） ========== */
+    function normalizeSong(s) {
+        if (!s) return null;
+        return {
+            id: String(s.id || ''),
+            title: s.name || s.title || '未知歌曲',
+            artist: s.artist || '',
+            cover: s.cover || '',
+            url: s.url || '',
+            lyric: s.lrc || s.lyric || ''
+        };
     }
 
     /* ========== localStorage 持久化键 ========== */
@@ -485,54 +498,54 @@
         }
     };
 
-    /* ========== API：获取单首歌曲 ========== */
+    /* ========== API：获取单首歌曲（/api/music.php?ids= 返回数组，取首项） ========== */
     MusicPlayer.prototype.fetchSong = function (id) {
-        return apiFetch('/api/music.php?id=' + encodeURIComponent(id)).then(function (data) {
-            if (data && data.success && data.data) return data.data;
-            if (data && data.data) return data.data;
-            throw new Error('获取歌曲失败');
+        return apiFetch('/api/music.php?ids=' + encodeURIComponent(id)).then(function (data) {
+            if (!Array.isArray(data) || data.length === 0) throw new Error('获取歌曲失败');
+            return normalizeSong(data[0]);
         });
     };
 
-    /* ========== API：获取歌单 ========== */
+    /* ========== API：获取歌单（返回 { id, name, cover, tracks:[...] }） ========== */
     MusicPlayer.prototype.fetchPlaylist = function (id) {
         var url = '/api/music-playlist.php';
         if (id) url += '?id=' + encodeURIComponent(id);
         return apiFetch(url).then(function (data) {
-            if (data && data.success && data.data) return data.data;
-            if (data && data.data) return data.data;
+            if (data && data.tracks) {
+                data.tracks = data.tracks.map(normalizeSong).filter(Boolean);
+                return data;
+            }
             throw new Error('获取歌单失败');
         });
     };
 
-    /* ========== 从配置的 cloudMusicIds 初始化 ========== */
+    /* ========== 从配置的 cloudMusicIds 初始化（批量获取） ========== */
     MusicPlayer.prototype.initFromConfig = function () {
         var self = this;
         var ids = this.config.cloudMusicIds || [];
         if (ids.length === 0) return Promise.resolve();
-        // 先填充列表（无 url），再加载第一首
-        ids.forEach(function (id) {
-            self.playlist.push({
-                id: id, title: '加载中...', artist: '', url: '', cover: '', lyric: ''
+        // 批量拉取所有歌曲详情（/api/music.php?ids=id1,id2,id3）
+        apiFetch('/api/music.php?ids=' + ids.map(encodeURIComponent).join(',')).then(function (data) {
+            if (!Array.isArray(data)) return;
+            data.forEach(function (s) {
+                var song = normalizeSong(s);
+                // 仅保留可播放的歌曲（url 非空）
+                if (song && song.url) self.playlist.push(song);
             });
-        });
-        self._renderPlaylist();
-
-        // 逐首拉取详情
-        ids.forEach(function (id, i) {
-            self.fetchSong(id).then(function (info) {
-                self.playlist[i].title = info.title || ('歌曲 ' + id);
-                self.playlist[i].artist = info.artist || '';
-                self.playlist[i].cover = info.cover || '';
-                self._renderPlaylist();
-                if (i === 0 && self.currentIndex < 0) {
-                    self.currentIndex = 0;
-                    self._loadCurrent(!!self.config.musicAutoPlay);
-                }
-            }).catch(function () {
-                self.playlist[i].title = '歌曲 ' + id + '（加载失败）';
-                self._renderPlaylist();
+            self._renderPlaylist();
+            if (self.playlist.length > 0 && self.currentIndex < 0) {
+                self.currentIndex = 0;
+                self._loadCurrent(!!self.config.musicAutoPlay);
+            }
+        }).catch(function () {
+            // 批量失败则占位
+            ids.forEach(function (id) {
+                self.playlist.push({
+                    id: id, title: '歌曲 ' + id + '（加载失败）',
+                    artist: '', url: '', cover: '', lyric: ''
+                });
             });
+            self._renderPlaylist();
         });
         return Promise.resolve();
     };
@@ -540,7 +553,7 @@
     /* ========== 网易云扫码登录 ========== */
     MusicPlayer.prototype.startQRLogin = function () {
         var self = this;
-        return apiFetch('/api/login/qr/key.php').then(function (res) {
+        return apiFetch('/api/qr-key.php').then(function (res) {
             var key = (res && res.data && (res.data.unikey || res.data.key)) || (res && res.unikey) || (res && res.key);
             if (!key) throw new Error('获取二维码 key 失败');
             return self._createQRCode(key).then(function (qrUrl) {
@@ -549,7 +562,7 @@
         });
     };
     MusicPlayer.prototype._createQRCode = function (key) {
-        return apiFetch('/api/login/qr/create.php?key=' + encodeURIComponent(key)).then(function (res) {
+        return apiFetch('/api/qr-create.php?key=' + encodeURIComponent(key)).then(function (res) {
             if (res && res.data && res.data.qrimg) return res.data.qrimg;
             if (res && res.data && res.data.qrurl) return res.data.qrurl;
             if (res && res.qrimg) return res.qrimg;
@@ -560,7 +573,7 @@
     MusicPlayer.prototype.checkQRStatus = function (key) {
         // 返回 { code, message, cookie?, profile? }
         // code: 800 失效 / 801 等待扫码 / 802 已扫码待确认 / 803 已确认登录成功
-        return apiFetch('/api/login/qr/check.php?key=' + encodeURIComponent(key)).then(function (res) {
+        return apiFetch('/api/qr-check.php?key=' + encodeURIComponent(key)).then(function (res) {
             if (res && res.data) return res.data;
             return res || {};
         });
@@ -589,7 +602,7 @@
 
     /* ========== 登录状态验证 ========== */
     MusicPlayer.prototype.checkLoginStatus = function () {
-        return apiFetch('/api/login/status.php').then(function (res) {
+        return apiFetch('/api/login-status.php').then(function (res) {
             if (res && res.data) return res.data;
             return res || {};
         });

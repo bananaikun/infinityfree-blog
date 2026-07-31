@@ -281,11 +281,11 @@
                 } catch (err) {}
                 return;
             }
-            // 没带 detail，则重新拉取
+            // 没带 detail，则重新拉取（GET /api/config.php 直接返回配置对象）
             apiFetch('/api/config.php').then(function (data) {
-                if (data && data.success && data.data) {
-                    window.SITE_CONFIG = data.data;
-                    if (data.data.buildDate) window.SITE_BUILD_DATE = data.data.buildDate;
+                if (data && typeof data === 'object' && !data.error) {
+                    window.SITE_CONFIG = data;
+                    if (data.buildDate) window.SITE_BUILD_DATE = data.buildDate;
                     showToast('站点配置已刷新', 'success');
                     try {
                         window.dispatchEvent(new CustomEvent('site-config-applied', { detail: window.SITE_CONFIG }));

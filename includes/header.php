@@ -25,8 +25,8 @@ if (!function_exists('getCfg')) {
         if (isset($SITE_CONFIG) && is_array($SITE_CONFIG) && array_key_exists($key, $SITE_CONFIG)) {
             return $SITE_CONFIG[$key];
         }
-        if (function_exists('getConfig')) {
-            return getConfig($key, $default);
+        if (function_exists('get_config')) {
+            return get_config($key, $default);
         }
         return $default;
     }
