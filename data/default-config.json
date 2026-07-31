@@ -1,0 +1,63 @@
+{
+  "authorName": "胡野奈",
+  "bio": "猫耳女仆的数字巢穴",
+  "title": "胡野奈的博客",
+  "navTitle": "胡野奈",
+  "navSuffix": "Blog",
+  "navAfter": "",
+  "avatarUrl": "/uploads/eb7ed2faaadc181e.jpg",
+  "faviconUrl": "/uploads/eb7ed2faaadc181e.jpg",
+  "bioStyle": "rainbow",
+  "bgImages": [
+    "/uploads/deb14fd499b198ff.jpg",
+    "/uploads/e9158e8d3b288bde.jpg",
+    "/uploads/15dd65b424dc568c.jpg"
+  ],
+  "bgInterval": 15000,
+  "bgBlur": 0,
+  "bgDim": 0,
+  "useGradient": false,
+  "bgToggle": true,
+  "themeColors": [
+    "#667eea",
+    "#764ba2"
+  ],
+  "cloudMusicIds": [
+    "1859390262"
+  ],
+  "musicAutoPlay": true,
+  "musicVolume": 0.8,
+  "musicPlayMode": "loop",
+  "danmakuList": [
+    "欢迎来到奈奈的博客~",
+    "喵~"
+  ],
+  "social": {
+    "github": "",
+    "gitee": "",
+    "google": "",
+    "email": "",
+    "qq": "",
+    "wechat": ""
+  },
+  "geminiConfig": {
+    "modelId": "gemini-2.5-flash-lite",
+    "systemPrompt": "",
+    "maxOutputTokens": 800,
+    "temperature": 0.8
+  },
+  "gitalkConfig": {
+    "clientID": "",
+    "clientSecret": "",
+    "repo": "",
+    "owner": "",
+    "admin": []
+  },
+  "footerBadges": [],
+  "icpConfig": {
+    "name": "",
+    "link": ""
+  },
+  "enableLevelSystem": false,
+  "buildDate": ""
+}
