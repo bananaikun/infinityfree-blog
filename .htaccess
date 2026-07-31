@@ -1,0 +1,48 @@
+# ============================================================
+# InfinityFree 博客 URL 重写与目录保护规则
+# ============================================================
+
+RewriteEngine On
+
+# ------------------------------------------------------------
+# URL 重写：去除 .php 后缀，使前端可使用清爽路径
+# ------------------------------------------------------------
+
+# /posts/post?slug=xxx  ->  /posts/post.php?slug=xxx
+RewriteRule ^posts/post/?$ /posts/post.php [L,QSA]
+
+# /chatter/view?slug=xxx  ->  /chatter/view.php?slug=xxx
+RewriteRule ^chatter/view/?$ /chatter/view.php [L,QSA]
+
+# ------------------------------------------------------------
+# 目录保护：禁止直接访问敏感目录
+# ------------------------------------------------------------
+
+# 保护 includes/ 目录，禁止直接访问（PHP 内部 require 不受影响）
+RewriteRule ^includes/ - [F,L]
+
+# 保护 data/ 目录（含 uploads/），上传文件统一通过 api/img.php 访问
+RewriteRule ^data/ - [F,L]
+
+# 保护 schema.sql / .git 等敏感文件
+RewriteRule ^schema\.sql$ - [F,L]
+RewriteRule ^\.git - [F,L]
+
+# ------------------------------------------------------------
+# 默认字符集
+# ------------------------------------------------------------
+AddDefaultCharset UTF-8
+
+# ------------------------------------------------------------
+# 常见静态资源缓存
+# ------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/gif "access plus 7 days"
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType video/mp4 "access plus 7 days"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+</IfModule>

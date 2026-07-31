@@ -1,0 +1,32 @@
+# ============================================================
+# InfinityFree 博客 .gitignore
+# ============================================================
+
+# ----- 上传文件 -----
+# 忽略 data/uploads/ 中的上传文件，但保留目录结构
+data/uploads/*
+!data/uploads/.gitkeep
+
+# ----- 敏感配置 -----
+# 真实 config.php 含数据库密码与 API Key，禁止提交
+includes/config.php
+# 保留示例文件供他人参考
+!includes/config.example.php
+
+# ----- 备份/临时文件 -----
+*.bak
+*.tmp
+*.log
+config_backups/
+
+# ----- IDE / 编辑器 -----
+.trae/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ----- 依赖（本项目无 composer，预防性忽略）-----
+vendor/
+composer.lock
