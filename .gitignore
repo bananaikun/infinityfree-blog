@@ -19,6 +19,13 @@ includes/config.php
 *.log
 config_backups/
 
+# ----- 迁移数据（临时文件，不提交） -----
+data/migrate-data/
+
+# ----- 上传脚本（本地工具） -----
+upload-ftp.ps1
+upload_ftp.py
+
 # ----- IDE / 编辑器 -----
 .trae/
 .vscode/

@@ -23,8 +23,8 @@ require_once __DIR__ . '/includes/helpers.php';
 
 $pdo = db();
 
-/* 源数据根目录（XHBlogs 与本项目同级） */
-$srcRoot = realpath(__DIR__ . '/../XHBlogs');
+/* 源数据根目录（数据文件已复制到 data/migrate-data/） */
+$srcRoot = __DIR__ . '/data/migrate-data';
 
 /* 迁移统计 */
 $stats = [
@@ -246,11 +246,11 @@ header('Content-Type: text/html; charset=utf-8');
     <h1>📦 数据迁移工具</h1>
     <div class="sub">从 Next.js 博客（XHBlogs）导入数据到 InfinityFree · MySQL</div>
 
-    <?php if ($srcRoot === false): ?>
+    <?php if (!is_dir($srcRoot)): ?>
         <div class="step">
             <h2>⚠ 源目录未找到</h2>
-            <p class="fail">未在上级目录找到 <code>XHBlogs</code>，请确认该目录与本站点同级存在。</p>
-            <p class="info">期望路径：<code><?= htmlspecialchars(__DIR__ . '/../XHBlogs') ?></code></p>
+            <p class="fail">未找到数据目录 <code>data/migrate-data/</code>，请先上传源数据文件。</p>
+            <p class="info">期望路径：<code><?= htmlspecialchars($srcRoot) ?></code></p>
         </div>
         </div></body></html>
         <?php exit; endif; ?>
